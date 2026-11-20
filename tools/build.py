@@ -39,9 +39,33 @@ META = {
 }
 
 SERVICES = {
-    "en": ["Website design and development", "Online stores", "Launch and marketing setup", "Business systems and admin panels", "AI agents and business automation", "Website maintenance and improvements"],
-    "ka": ["ვებსაიტის დიზაინი და დეველოპმენტი", "ონლაინ მაღაზიები", "გაშვება და მარკეტინგი", "ბიზნესსისტემები და ადმინპანელები", "AI აგენტები და ბიზნესის ავტომატიზაცია", "ვებსაიტის მოვლა და გაუმჯობესება"],
+    "en": ["Website design and development", "Online stores", "Launch and marketing setup", "Business systems and admin panels", "Business automation", "Website maintenance and improvements"],
+    "ka": ["ვებსაიტის დიზაინი და დეველოპმენტი", "ონლაინ მაღაზიები", "გაშვება და მარკეტინგი", "ბიზნესსისტემები და ადმინპანელები", "ბიზნესის ავტომატიზაცია", "ვებსაიტის მოვლა და გაუმჯობესება"],
 }
+
+# Pricing section: starting prices per package and the monthly care plans (USD on the English page, GEL on the Georgian one).
+PRICING = {
+    "en": {"currency": "USD", "name": "Pricing",
+           "plans": [("Starter website", 690), ("Business website", 1690), ("Online store and business systems", 3490)],
+           "care": [("Care plan", 79), ("Growth care plan", 190)]},
+    "ka": {"currency": "GEL", "name": "ფასები",
+           "plans": [("სავიზიტო საიტი", 1500), ("ბიზნეს საიტი", 3500), ("მაღაზია და სისტემები", 7000)],
+           "care": [("მოვლის პაკეტი: საბაზისო", 150), ("მოვლის პაკეტი: ზრდა", 350)]},
+}
+
+
+def offers(lang):
+    p = PRICING[lang]
+    c = p["currency"]
+    items = [{"@type": "Offer", "name": n, "itemOffered": {"@type": "Service", "name": n},
+              "priceSpecification": {"@type": "PriceSpecification", "minPrice": v, "priceCurrency": c}}
+             for n, v in p["plans"]]
+    items += [{"@type": "Offer", "name": n, "itemOffered": {"@type": "Service", "name": n},
+               "priceSpecification": {"@type": "UnitPriceSpecification", "price": v, "priceCurrency": c,
+                                      "unitCode": "MON", "unitText": "month" if lang == "en" else "თვე"}}
+              for n, v in p["care"]]
+    return {"@type": "OfferCatalog", "name": p["name"], "itemListElement": items}
+
 
 FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
 
@@ -82,7 +106,8 @@ def schema(lang):
                 "hasOfferCatalog": {
                     "@type": "OfferCatalog",
                     "name": "Services" if lang == "en" else "სერვისები",
-                    "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s}} for s in SERVICES[lang]],
+                    "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s}} for s in SERVICES[lang]]
+                    + [offers(lang)],
                 },
             },
             {

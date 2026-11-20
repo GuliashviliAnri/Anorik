@@ -13,8 +13,8 @@ root.querySelectorAll('[data-language-button]').forEach(a=>a.addEventListener('c
  location.href=a.getAttribute('href')+target;}));
 
 const formText={
- en:{sending:'Sending…',sent:'Thank you, it’s on its way. We’ll reply to your email within one business day.',failed:'Your message couldn’t be sent. Please email us at <a href="mailto:contact@anorik.com">contact@anorik.com</a> or write on <a href="https://wa.me/995574240286" target="_blank" rel="noopener noreferrer">WhatsApp</a>.',invalid:'Please add your name, a valid email and a few words about your website or project.',review:'Please review my website: '},
- ka:{sending:'იგზავნება…',sent:'გმადლობთ, გაიგზავნა. ერთ სამუშაო დღეში გიპასუხებთ ელფოსტაზე.',failed:'შეტყობინება ვერ გაიგზავნა. მოგვწერე პირდაპირ: <a href="mailto:contact@anorik.com">contact@anorik.com</a> ან <a href="https://wa.me/995574240286" target="_blank" rel="noopener noreferrer">WhatsApp-ში</a>.',invalid:'მიუთითე სახელი, სწორი ელფოსტა და რამდენიმე სიტყვა შენს საიტზე ან პროექტზე.',review:'გთხოვთ, შეამოწმოთ ჩემი საიტი: '}
+ en:{sending:'Sending…',sent:'Thank you, it’s on its way. I’ll reply to your email within one business day.',failed:'Your message couldn’t be sent. Please email me at <a href="mailto:contact@anorik.com">contact@anorik.com</a> or write on <a href="https://wa.me/995574240286" target="_blank" rel="noopener noreferrer">WhatsApp</a>.',invalid:'Please add your name, a valid email and a few words about your website or project.',review:'Please review my website: '},
+ ka:{sending:'იგზავნება…',sent:'გმადლობთ, გაიგზავნა. ერთ სამუშაო დღეში გიპასუხებ ელფოსტაზე.',failed:'შეტყობინება ვერ გაიგზავნა. მომწერე პირდაპირ: <a href="mailto:contact@anorik.com">contact@anorik.com</a> ან <a href="https://wa.me/995574240286" target="_blank" rel="noopener noreferrer">WhatsApp-ში</a>.',invalid:'მიუთითე სახელი, სწორი ელფოსტა და რამდენიმე სიტყვა შენს საიტზე ან პროექტზე.',review:'გთხოვთ, შეამოწმოთ ჩემი საიტი: '}
 };
 
 const form=document.getElementById('al-inquiry-form');
@@ -69,11 +69,13 @@ const sec=document.querySelector('.x-stats');
 if(!sec)return;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const nums=[...sec.querySelectorAll('.x-bar-num')];
-function countUp(){nums.forEach((el,i)=>{const target=+el.dataset.value,start=performance.now()+i*110+300,dur=900;
+function countUp(){if(reduce)return;nums.forEach((el,i)=>{const target=+el.dataset.value,start=performance.now()+i*110+300,dur=900;
  el.textContent='0%';
  function tick(t){const k=Math.min(1,Math.max(0,(t-start)/dur));el.textContent=Math.round(target*(1-Math.pow(1-k,3)))+'%';if(k<1)requestAnimationFrame(tick);}
  requestAnimationFrame(tick);});}
 if(!('IntersectionObserver' in window)){sec.classList.add('is-in');return;}
+// The HTML holds the final numbers; with motion allowed, JS resets them to 0 and counts up when the chart appears.
+if(!reduce)nums.forEach(el=>{el.setAttribute('aria-label',el.textContent);el.textContent='0%';});
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){sec.classList.add('is-in');countUp();io.disconnect();}});},{threshold:0,rootMargin:'0px 0px -25% 0px'});
 io.observe(sec.querySelector('.x-chart'));
 })();
@@ -82,8 +84,8 @@ io.observe(sec.querySelector('.x-chart'));
 (function(){
  const root=document.getElementById('anorik-refined-studio');
  if(!root||!('IntersectionObserver' in window))return;
- const sel='.x-proof>div,.x-section-title,.x-stats-head,.x-chart,.x-stats-more,.x-case-head,.x-case-facts>div,.x-case-foot,.x-for-list>li,.x-for-note,.x-service-list>li,.x-project,.x-about-text,.x-about-points>div,.x-faq-list,.x-contact-intro,.x-form';
- const items=[...root.querySelectorAll(sel)].filter(el=>!el.closest('.x-stats-head')||el.classList.contains('x-stats-head'));
+ const sel='.x-proof>div,.x-section-title,.x-stats-head,.x-chart,.x-stats-more,.x-case-head,.x-case-facts>div,.x-case-foot,.x-for-list>li,.x-for-note,.x-service-list>li,.x-pricing-head,.x-tiers>li,.x-care,.x-project,.x-about-text,.x-about-points>div,.x-faq-list,.x-contact-intro,.x-form';
+ const items=[...root.querySelectorAll(sel)].filter(el=>!el.closest('.x-stats-head,.x-pricing-head')||el.matches('.x-stats-head,.x-pricing-head'));
  items.forEach(el=>{
   const sibs=[...el.parentElement.children].filter(c=>items.includes(c));
   const i=sibs.indexOf(el);
@@ -153,9 +155,10 @@ io.observe(sec.querySelector('.x-chart'));
  addEventListener('scroll',()=>{if(!f)f=requestAnimationFrame(tick)},{passive:true});
  addEventListener('resize',()=>{if(!f)f=requestAnimationFrame(tick)});tick();
  // 5. Big numbers count up when they appear.
- root.querySelectorAll('.x-proof dt').forEach(dt=>{
+ // The final value is in the HTML; the count-up only runs for visitors who allow motion.
+ if(!calm)root.querySelectorAll('.x-proof dt').forEach(dt=>{
   const m=dt.textContent.trim().match(/^(\d+)(\D.*)$/);if(!m||+m[1]<10)return;
-  const end=+m[1],suf=m[2];dt.textContent='0'+suf;
+  const end=+m[1],suf=m[2];dt.setAttribute('aria-label',dt.textContent.trim());dt.textContent='0'+suf;
   const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();const t0=performance.now();
    (function step(t){const k=Math.min(1,(t-t0)/1400);dt.textContent=Math.round(end*ease(k))+suf;if(k<1)requestAnimationFrame(step);})(t0);},{threshold:.6});
   io.observe(dt);
