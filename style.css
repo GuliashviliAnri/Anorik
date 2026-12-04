@@ -322,7 +322,7 @@ body{margin:0}
 
 /* more projects */
 #anorik-refined-studio .x-more{padding:64px 0 8px}
-#anorik-refined-studio .x-projects{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px}
+#anorik-refined-studio .x-projects{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:32px}
 #anorik-refined-studio .x-project{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;min-width:0}
 #anorik-refined-studio .x-project-art{position:relative;height:150px;display:flex;align-items:flex-end;padding:18px 22px;overflow:hidden}
 #anorik-refined-studio .x-project-art span{font-family:var(--display);font-weight:700;font-size:120px;line-height:.78;letter-spacing:-.05em}
@@ -330,9 +330,6 @@ body{margin:0}
 #anorik-refined-studio .x-art-jibu{background:var(--wine)}
 #anorik-refined-studio .x-art-jibu span{color:#fff}
 #anorik-refined-studio .x-art-jibu:after{background:#9a4a5d}
-#anorik-refined-studio .x-art-newuni{background:var(--blush)}
-#anorik-refined-studio .x-art-newuni span{color:var(--wine)}
-#anorik-refined-studio .x-art-newuni:after{background:#f6eef0}
 #anorik-refined-studio .x-art-ads{background:var(--wine-ink)}
 #anorik-refined-studio .x-art-ads span{color:var(--blush)}
 #anorik-refined-studio .x-art-ads:after{background:#4a2530}
