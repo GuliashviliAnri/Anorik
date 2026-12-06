@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="17" fill="white"/><g transform="translate(8 8)"><path fill="#782f40" d="M7 39 20 9h8l13 30h-9l-8-20-8 20Z"/><rect x="21" y="31" width="6" height="8" rx="1" fill="#782f40"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="214 191 800 800">
+  <defs>
+    <linearGradient id="burgundy" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#802238"/>
+      <stop offset="1" stop-color="#641529"/>
+    </linearGradient>
+  </defs>
+  <rect x="214" y="191" width="800" height="800" rx="150" fill="#f3efec"/>
+  <path fill="url(#burgundy)" d="M621 309 941 872H759L537 461Z M621 643H455c-6 0-11 3-14 8L340 818c-16 25-34 43-53 54h196c-8-94 31-213 138-228Z"/>
+</svg>

@@ -43,28 +43,28 @@ SERVICES = {
     "ka": ["ვებსაიტის დიზაინი და დეველოპმენტი", "ონლაინ მაღაზიები", "გაშვება და მარკეტინგი", "ბიზნესსისტემები და ადმინპანელები", "ბიზნესის ავტომატიზაცია", "ვებსაიტის მოვლა და გაუმჯობესება"],
 }
 
-# Pricing section: starting prices per package and the monthly care plans (USD on the English page, GEL on the Georgian one).
-PRICING = {
-    "en": {"currency": "USD", "name": "Pricing",
-           "plans": [("Starter website", 690), ("Business website", 1690), ("Online store and business systems", 3490)],
-           "care": [("Care plan", 79), ("Growth care plan", 190)]},
-    "ka": {"currency": "GEL", "name": "ფასები",
-           "plans": [("სავიზიტო საიტი", 1500), ("ბიზნეს საიტი", 3500), ("მაღაზია და სისტემები", 7000)],
-           "care": [("მოვლის პაკეტი: საბაზისო", 150), ("მოვლის პაკეტი: ზრდა", 350)]},
-}
+LEAF = re.compile(r'<(\w+)([^<>]*?)\sdata-en="([^"]*)" data-ka="([^"]*)"([^<>]*)>(.*?)</\1>', re.S)
 
-
-def offers(lang):
-    p = PRICING[lang]
-    c = p["currency"]
-    items = [{"@type": "Offer", "name": n, "itemOffered": {"@type": "Service", "name": n},
-              "priceSpecification": {"@type": "PriceSpecification", "minPrice": v, "priceCurrency": c}}
-             for n, v in p["plans"]]
-    items += [{"@type": "Offer", "name": n, "itemOffered": {"@type": "Service", "name": n},
-               "priceSpecification": {"@type": "UnitPriceSpecification", "price": v, "priceCurrency": c,
-                                      "unitCode": "MON", "unitText": "month" if lang == "en" else "თვე"}}
-              for n, v in p["care"]]
-    return {"@type": "OfferCatalog", "name": p["name"], "itemListElement": items}
+def offers(lang, body):
+    # Read the localized card names and displayed prices from the pricing section.
+    pricing = re.search(r'<section class="x-pricing"[^>]*>(.*?)</section>', body, re.S).group(1)
+    currency = "USD" if lang == "en" else "GEL"
+    items = []
+    name = None
+    for tag, attrs, en, ka, _, _ in LEAF.findall(pricing):
+        localized = html.unescape(en if lang == "en" else ka)
+        if tag in ("h3", "h4"):
+            name = localized
+        elif 'class="x-price-num"' in attrs or 'class="x-care-price"' in attrs:
+            price = int(re.search(r"[0-9][0-9,]*", localized).group().replace(",", ""))
+            if 'class="x-care-price"' in attrs:
+                spec = {"@type": "UnitPriceSpecification", "price": price, "priceCurrency": currency,
+                        "unitCode": "MON", "unitText": "month" if lang == "en" else "თვე"}
+            else:
+                spec = {"@type": "PriceSpecification", "minPrice": price, "priceCurrency": currency}
+            items.append({"@type": "Offer", "name": name, "itemOffered": {"@type": "Service", "name": name},
+                          "priceSpecification": spec})
+    return {"@type": "OfferCatalog", "name": "Pricing" if lang == "en" else "ფასები", "itemListElement": items}
 
 
 FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
@@ -83,7 +83,7 @@ PRELOAD = {
 }
 
 
-def schema(lang):
+def schema(lang, body):
     m = META[lang]
     data = {
         "@context": "https://schema.org",
@@ -107,7 +107,7 @@ def schema(lang):
                     "@type": "OfferCatalog",
                     "name": "Services" if lang == "en" else "სერვისები",
                     "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s}} for s in SERVICES[lang]]
-                    + [offers(lang)],
+                    + [offers(lang, body)],
                 },
             },
             {
@@ -123,7 +123,7 @@ def schema(lang):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 
-def head(lang, prefix):
+def head(lang, prefix, body):
     m = META[lang]
     e = lambda s: html.escape(s, quote=True)
     return f"""<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
@@ -135,12 +135,9 @@ def head(lang, prefix):
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website"><meta property="og:site_name" content="ANORIK Studio"><meta property="og:url" content="{m['url']}"><meta property="og:title" content="{e(m['og_title'])}"><meta property="og:description" content="{e(m['og_description'])}"><meta property="og:image" content="{SITE}/assets/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="ANORIK Studio"><meta property="og:locale" content="{m['locale']}"><meta property="og:locale:alternate" content="{m['alt_locale']}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(m['og_title'])}"><meta name="twitter:description" content="{e(m['og_description'])}"><meta name="twitter:image" content="{SITE}/assets/og-image.png">
-<script type="application/ld+json">{schema(lang)}</script>
-<link rel="icon" href="{prefix}assets/favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="{prefix}assets/favicon-180.png?v=3">
+<script type="application/ld+json">{schema(lang, body)}</script>
+<link rel="icon" href="{prefix}assets/favicon.svg?v=4" type="image/svg+xml"><link rel="apple-touch-icon" href="{prefix}assets/favicon-180.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>{PRELOAD[lang]}<link rel="stylesheet" href="{FONTS}"><link rel="stylesheet" href="{prefix}style.css"></head>"""
-
-
-LEAF = re.compile(r'<(\w+)([^<>]*?)\sdata-en="([^"]*)" data-ka="([^"]*)"([^<>]*)>(.*?)</\1>', re.S)
 
 
 def to_georgian(page):
@@ -160,7 +157,7 @@ def main():
     body = body.replace(' aria-current="true"', '')
     en_body = re.sub(r'data-placeholder-en="([^"]*)"', lambda m: m.group(0) + f' placeholder="{m.group(1)}"', body)
     en_body = en_body.replace('data-language-button="en"', 'data-language-button="en" aria-current="true"')
-    (ROOT / "index.html").write_text('<!doctype html>\n<html lang="en">' + head("en", "") + en_body, encoding="utf-8")
+    (ROOT / "index.html").write_text('<!doctype html>\n<html lang="en">' + head("en", "", body) + en_body, encoding="utf-8")
 
     ka_body = to_georgian(body)
     ka_body = ka_body.replace('data-language="en" lang="en"', 'data-language="ka" lang="ka"', 1)
@@ -168,7 +165,7 @@ def main():
     ka_body = re.sub(r'(src|href)="(app\.js|style\.css)', r'\1="/\2', ka_body)
     ka_body = ka_body.replace('data-language-button="ka"', 'data-language-button="ka" aria-current="true"')
     (ROOT / "ka").mkdir(exist_ok=True)
-    (ROOT / "ka" / "index.html").write_text('<!doctype html>\n<html lang="ka">' + head("ka", "/") + ka_body, encoding="utf-8")
+    (ROOT / "ka" / "index.html").write_text('<!doctype html>\n<html lang="ka">' + head("ka", "/", body) + ka_body, encoding="utf-8")
     # Cache busting: a new style.css or app.js gets a new URL, so returning visitors never mix old and new files.
     import hashlib
     for page in (ROOT / "index.html", ROOT / "ka" / "index.html"):
