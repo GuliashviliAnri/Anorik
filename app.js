@@ -14,7 +14,7 @@ root.querySelectorAll('[data-language-button]').forEach(a=>a.addEventListener('c
 
 const formText={
  en:{sending:'Sending…',sent:'Thank you, it’s on its way. I’ll reply to your email within one business day.',failed:'Your message couldn’t be sent. Please email me at <a href="mailto:contact@anorik.com">contact@anorik.com</a> or write on <a href="https://wa.me/995574240286" target="_blank" rel="noopener noreferrer">WhatsApp</a>.',invalid:'Please add your name, a valid email and a few words about your website or project.',review:'Please review my website: '},
- ka:{sending:'იგზავნება…',sent:'გმადლობთ, გაიგზავნა. ერთ სამუშაო დღეში გიპასუხებ ელფოსტაზე.',failed:'შეტყობინება ვერ გაიგზავნა. მომწერე პირდაპირ: <a href="mailto:contact@anorik.com">contact@anorik.com</a> ან <a href="https://wa.me/995574240286" target="_blank" rel="noopener noreferrer">WhatsApp-ში</a>.',invalid:'მიუთითე სახელი, სწორი ელფოსტა და რამდენიმე სიტყვა შენს საიტზე ან პროექტზე.',review:'გთხოვთ, შეამოწმოთ ჩემი საიტი: '}
+ ka:{sending:'იგზავნება…',sent:'მადლობა! შენი შეტყობინება გამოგზავნილია. ერთ სამუშაო დღეში ელფოსტით გიპასუხებ.',failed:'შეტყობინება ვერ გაიგზავნა. მომწერე პირდაპირ: <a href="mailto:contact@anorik.com">contact@anorik.com</a> ან <a href="https://wa.me/995574240286" target="_blank" rel="noopener noreferrer">WhatsApp-ში</a>.',invalid:'მიუთითე შენი სახელი და ელფოსტის მოქმედი მისამართი და მოკლედ აღწერე შენი საიტი ან პროექტი.',review:'გთხოვთ, შეამოწმოთ ჩემი საიტი: '}
 };
 
 const form=document.getElementById('al-inquiry-form');

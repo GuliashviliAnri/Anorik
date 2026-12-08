@@ -30,9 +30,9 @@ META = {
     "ka": {
         "url": f"{SITE}/ka/",
         "title": "ვებსაიტის დამზადება თბილისში | ANORIK Studio",
-        "description": "ვებსაიტები, ონლაინ მაღაზიები და ბიზნესსისტემები, რომლებიც ზარებს, მესიჯებს, ვიზიტებსა და შეკვეთებს მოიტანს, ყველა ტიპის ბიზნესისთვის. მიიღე საიტის უფასო აუდიტი.",
-        "og_title": "ANORIK Studio | საიტები, რომლებიც ბიზნესს მომხმარებლებს მოუყვანს",
-        "og_description": "საიტები და მარკეტინგი, რომლებიც მომხმარებელს მოიყვანს, ყველა ტიპის ბიზნესისთვის. მიიღე საიტის უფასო აუდიტი.",
+        "description": "ვქმნი ვებსაიტებს, ონლაინ მაღაზიებსა და ბიზნესსისტემებს ნებისმიერი ტიპის ბიზნესისთვის, რომ მეტი ზარი, შეტყობინება, ვიზიტი და შეკვეთა მიიღო. მიიღე საიტის უფასო აუდიტი.",
+        "og_title": "ANORIK Studio | საიტები, რომლებიც შენს ბიზნესს მომხმარებლებს მოუზიდავს",
+        "og_description": "ვებსაიტები და მარკეტინგი ნებისმიერი ტიპის ბიზნესისთვის, მეტი მომხმარებლის მოსაზიდად. მიიღე საიტის უფასო აუდიტი.",
         "locale": "ka_GE",
         "alt_locale": "en_US",
     },
@@ -40,7 +40,7 @@ META = {
 
 SERVICES = {
     "en": ["Website design and development", "Online stores", "Launch and marketing setup", "Business systems and admin panels", "Business automation", "Website maintenance and improvements"],
-    "ka": ["ვებსაიტის დიზაინი და დეველოპმენტი", "ონლაინ მაღაზიები", "გაშვება და მარკეტინგი", "ბიზნესსისტემები და ადმინპანელები", "ბიზნესის ავტომატიზაცია", "ვებსაიტის მოვლა და გაუმჯობესება"],
+    "ka": ["ვებსაიტის დიზაინი და შემუშავება", "ონლაინ მაღაზიები", "საიტის გაშვება და მარკეტინგის გამართვა", "ბიზნესსისტემები და ადმინპანელები", "ბიზნესის ავტომატიზაცია", "ვებსაიტის მოვლა და გაუმჯობესება"],
 }
 
 LEAF = re.compile(r'<(\w+)([^<>]*?)\sdata-en="([^"]*)" data-ka="([^"]*)"([^<>]*)>(.*?)</\1>', re.S)
@@ -145,6 +145,8 @@ def to_georgian(page):
         tag, before, en, ka, after, _inner = m.groups()
         return f'<{tag}{before} data-en="{en}" data-ka="{ka}"{after}>{html.unescape(ka)}</{tag}>'
     page = LEAF.sub(swap, page)
+    page = re.sub(r'\b(alt|aria-label)="[^"]*" data-ka-\1="([^"]*)"',
+                  lambda m: f'{m[1]}="{m[2]}"', page)
     page = re.sub(r'data-placeholder-ka="([^"]*)"', lambda m: m.group(0) + f' placeholder="{m.group(1)}"', page)
     return page
 
